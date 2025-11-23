@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-neu-bg: #e0e5ec;
+  --color-neu-primary: #7b2cbf;
+  --color-neu-secondary: #5a189a;
+  --color-neu-accent: #9d4edd;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: #e0e5ec;
+}
