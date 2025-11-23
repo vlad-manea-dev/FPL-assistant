@@ -11,7 +11,7 @@ class Player(Base):
     team_id = Column(Integer)
     now_cost = Column(Float)
     avg_fgd = Column(Float, default=3.0) # future game difficulty
-    predicted_points = Column(Float, default=0) # avg(points_last5) * avg_fgd
+    player_score = Column(Float, default=0) # avg(points_last5) * avg_fgd
     is_injured = Column(Boolean, default=False)
     news = Column(String)
 

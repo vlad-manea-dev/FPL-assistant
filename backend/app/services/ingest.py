@@ -1,5 +1,4 @@
 import requests
-import time
 from backend.app.models import Session, Player, PlayerHistory
 
 def fetch_data():
@@ -23,7 +22,7 @@ def fetch_data():
 
         player = Player(
             id=p['id'],
-            name=p['web_name'],
+            web_name=p['web_name'],
             position_id=p['element_type'],
             team_id=p['team'],
             now_cost=cost_float,
@@ -35,3 +34,52 @@ def fetch_data():
     session.commit()
     print(f"Initialised {len(static_data['elements'])} players.")
 
+    all_players = session.query(Player).all()
+
+    print("Fetching player history")
+
+    for i, p in enumerate(all_players):
+        if i % 50 == 0:
+            print(f"Processing player {i}/{len(all_players)}")
+
+        try:
+            url = f"https://fantasy.premierleague.com/api/element-summary/{p.id}/"
+            resp = requests.get(url).json()
+
+            history_list = resp.get('history', [])
+            for h in history_list:
+                history_entry = PlayerHistory(
+                    player_id=p.id,
+                    gameweek=h['round'],
+                    total_points=h['total_points'],
+                    minutes=h['minutes'],
+                    goals=h['goals_scored'],
+                    assists=h['assists']
+                )
+                session.add(history_entry)
+
+            fixtures = resp.get('fixtures', [])
+            next_3 = fixtures[:3]
+
+            if next_3:
+                total_diff = sum(f['difficulty'] for f in next_3)
+                p.avg_fgd = total_diff / len(next_3)
+            else:
+                p.avg_fgd = 0.0
+
+            # Calculate player score: avg(points_last5) * avg_fgd
+            if history_list:
+                last_5 = history_list[-5:]
+                avg_points_last_5 = sum(h['total_points'] for h in last_5) / len(last_5)
+                p.player_score = avg_points_last_5 * p.avg_fgd
+            else:
+                p.player_score = 0.0
+
+        except Exception as e:
+            print(f"Error fetching data for {p.web_name}: {e}")
+
+    session.commit()
+    print("--- Data Ingestion Complete ---")
+
+if __name__ == "__main__":
+    fetch_data()
