@@ -60,6 +60,18 @@ class PlayerHistory(Base):
     saves = Column(Integer)
     player = relationship("Player", back_populates="history")
 
+class Team(Base):
+    __tablename__ = "teams"
+    id = Column(Integer, primary_key=True)
+    name = Column(String)
+    short_name = Column(String)
+    strength_overall_home = Column(Integer)
+    strength_overall_away = Column(Integer)
+    strength_attack_home = Column(Integer)
+    strength_attack_away = Column(Integer)
+    strength_defence_home = Column(Integer)
+    strength_defence_away = Column(Integer)
+
 engine = create_engine("sqlite:///fpl.db")
 Base.metadata.create_all(engine)
 Session = sessionmaker(bind=engine)
