@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey, Boolean
+from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey, Boolean, DateTime
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 
 Base = declarative_base()
@@ -14,6 +14,24 @@ class Player(Base):
     player_score = Column(Float, default=0) # avg(points_last5) * avg_fgd
     is_injured = Column(Boolean, default=False)
     news = Column(String)
+
+    form = Column(Float)
+    points_per_game = Column(Float)
+    ict_index = Column(Float)
+    influence = Column(Float)
+    creativity = Column(Float)
+    threat = Column(Float)
+    expected_goals_per_90 = Column(Float)
+    expected_assists_per_90 = Column(Float)
+    expected_goals_conceded_per_90 = Column(Float)
+    selected_by_percent = Column(Float)
+    total_points = Column(Integer)
+    minutes = Column(Integer)
+    starts = Column(Integer)
+    cost_change_start = Column(Integer)
+
+    ml_score = Column(Float, default=0.0)
+    ml_score_updated = Column(DateTime)
 
     history = relationship("PlayerHistory", back_populates="player")
 
